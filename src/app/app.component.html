@@ -1,0 +1,110 @@
+<!-- Random Activity Generator App -->
+<div class="min-h-screen flex flex-col">
+  
+  <!-- Fixed Header -->
+  <header class="bg-white shadow-md sticky top-0 z-50 py-4 px-4">
+    <div class="max-w-7xl mx-auto">
+      <h1 class="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-soft-pink via-soft-purple to-soft-blue text-center">
+        🎲 I'm Bored!
+      </h1>
+      <p class="text-gray-600 text-sm md:text-base text-center mt-1">
+        Feeling bored? Let's find something fun to do! 🎉
+      </p>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col lg:flex-row max-w-7xl mx-auto w-full">
+    
+    <!-- Left Sidebar - Filters (Desktop: Fixed, Mobile: Top) -->
+    <aside class="lg:w-80 lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:overflow-y-auto p-4 bg-white lg:shadow-lg order-1">
+      
+      <!-- Preset Bubbles -->
+      <div class="mb-6">
+        <h3 class="text-lg font-semibold text-gray-700 mb-3">Quick Picks</h3>
+        <app-preset-bubbles 
+          (presetSelected)="onPresetSelected($event)">
+        </app-preset-bubbles>
+      </div>
+
+      <!-- Main CTA Button -->
+      <div class="mb-6">
+        <button 
+          (click)="getRandomActivity()"
+          [disabled]="loading()"
+          class="w-full px-6 py-4 bg-gradient-to-r from-soft-pink via-soft-purple to-soft-blue text-white text-base md:text-lg font-bold rounded-full shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2">
+          <span class="text-2xl">🎲</span>
+          <span class="text-sm md:text-base">I'm bored, surprise me!</span>
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="border-t border-gray-200 my-6"></div>
+
+      <!-- Toggle Filters Button -->
+      <div class="mb-4">
+        <button 
+          (click)="toggleFilters()"
+          class="w-full text-soft-blue hover:text-soft-purple font-semibold text-sm transition-colors duration-200 flex items-center justify-center gap-2">
+          <span>{{ showFilters() ? '✕ Hide Custom Filters' : '🔧 Show Custom Filters' }}</span>
+        </button>
+      </div>
+
+      <!-- Filter Panel (Collapsible) -->
+      <div *ngIf="showFilters()" class="animate-slideDown">
+        <app-filter-panel 
+          [initialFilter]="currentFilter()"
+          (filterApplied)="onFilterApplied($event)">
+        </app-filter-panel>
+      </div>
+
+    </aside>
+
+    <!-- Right Content Area - Scrollable Activities -->
+    <main class="flex-1 p-4 lg:p-6 order-2 overflow-y-auto">
+      
+      <!-- Scrollable Container for Activities -->
+      <div class="max-w-3xl mx-auto">
+        
+        <!-- Loading State -->
+        <div *ngIf="loading()">
+          <app-loading-skeleton></app-loading-skeleton>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error() && !loading()">
+          <app-error-message 
+            [message]="error()!"
+            (retry)="onRefresh()">
+          </app-error-message>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!loading() && !error() && activities().length === 0 && currentFilter()">
+          <app-empty-state></app-empty-state>
+        </div>
+
+        <!-- Activities List - Scrollable -->
+        <div *ngIf="!loading() && !error() && activities().length > 0" 
+             class="space-y-4 md:space-y-6">
+          <div *ngFor="let activity of activities(); trackBy: trackByKey" 
+               class="animate-fadeIn">
+            <app-activity-card 
+              [activity]="activity"
+              (refresh)="onRefresh()">
+            </app-activity-card>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-8 text-gray-500 text-xs md:text-sm py-4">
+          <p>Powered by <a href="https://bored-api.appbrewery.com" target="_blank" class="text-soft-blue hover:text-soft-purple underline">Bored API</a></p>
+        </footer>
+
+      </div>
+    </main>
+
+  </div>
+</div>
+
+
